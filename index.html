@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sunflower Growth Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #F5C518;
+    --amber: #C47F17;
+    --amber-deep: #8B5E0A;
+    --sage: #7D9B6A;
+    --sage-dark: #4A6741;
+    --cream: #FDF8EE;
+    --brown: #5C3D1E;
+    --petal: #F9A825;
+    --petal-dark: #E65100;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(245,197,24,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(125,155,106,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── PARTICLES ── */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+    opacity: 0;
+    animation: floatUp 4s ease-in forwards;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translateY(0) scale(1); }
+    20%  { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-120vh) scale(0.3); }
+  }
+
+  /* ── MAIN STAGE ── */
+  #stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px 120px;
+  }
+
+  /* ── TITLE ── */
+  #title-block {
+    text-align: center;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeSlideDown 1.2s ease forwards;
+  }
+  #title-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--amber-deep);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  #title-block p {
+    margin-top: 8px;
+    color: var(--sage-dark);
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── GARDEN CANVAS ── */
+  #garden {
+    position: relative;
+    width: 340px;
+    height: 480px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  /* SOIL */
+  #soil {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, #8B6240, #5C3D1E);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 4px 20px rgba(92,61,30,0.3);
+  }
+  #soil::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 20px; right: 20px;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+
+  /* SEED */
+  #seed {
+    position: absolute;
+    bottom: 20px;
+    width: 28px; height: 36px;
+    background: radial-gradient(ellipse at 40% 30%, #C4A46A, #7A5C30);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: 0 0 20px rgba(245,197,24,0.6), 0 0 40px rgba(245,197,24,0.3);
+    animation: seedPulse 2s ease-in-out infinite;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    cursor: pointer;
+  }
+  @keyframes seedPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(245,197,24,0.6), 0 0 40px rgba(245,197,24,0.3); }
+    50%       { box-shadow: 0 0 30px rgba(245,197,24,0.9), 0 0 60px rgba(245,197,24,0.5); }
+  }
+
+  /* STEM */
+  #stem {
+    position: absolute;
+    bottom: 55px;
+    width: 16px;
+    background: linear-gradient(to right, var(--sage-dark), var(--sage), var(--sage-dark));
+    border-radius: 8px 8px 0 0;
+    height: 0;
+    transition: height 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: bottom center;
+  }
+
+  /* LEAVES */
+  .leaf {
+    position: absolute;
+    width: 50px; height: 28px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    border-radius: 0 80% 0 80%;
+    opacity: 0;
+    transform-origin: center right;
+    filter: drop-shadow(2px 2px 4px rgba(74,103,65,0.4));
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .leaf.left  { transform: scaleX(-1) rotate(-20deg); right: 14px; }
+  .leaf.right { transform: rotate(20deg); left: 14px; }
+  .leaf.show  { opacity: 1; }
+
+  /* FLOWER HEAD */
+  #flower-head {
+    position: absolute;
+    width: 160px; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+    transition: opacity 1s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #flower-head.bloom {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  /* SVG PETALS */
+  #flower-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    animation: flowerSway 4s ease-in-out infinite;
+  }
+  @keyframes flowerSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50%       { transform: rotate(2deg); }
+  }
+
+  /* FLOWER CENTER (photo placeholder) */
+  #flower-center {
+    position: relative;
+    z-index: 2;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3E2000, #8B5E0A);
+    border: 3px solid var(--amber);
+    overflow: hidden;
+    box-shadow: 0 0 0 4px rgba(245,197,24,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  /* POLAROID */
+  #polaroid {
+    position: absolute;
+    right: -130px;
+    top: 50%;
+    transform: translateY(-50%) rotate(3deg) translateX(60px);
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 5;
+  }
+  #polaroid.show {
+    opacity: 1;
+    transform: translateY(-50%) rotate(3deg) translateX(0);
+  }
+  .polaroid-frame {
+    background: white;
+    padding: 10px 10px 32px;
+    box-shadow: 4px 6px 20px rgba(0,0,0,0.2);
+    width: 110px;
+  }
+  .polaroid-img {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, #f9a825 0%, #ff7043 50%, #f9a825 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .polaroid-caption {
+    text-align: center;
+    margin-top: 8px;
+    font-family: 'Playfair Display', serif;
+    font-size: 9px;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  /* STEM ICONS */
+  .stem-icon {
+    position: absolute;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.3s ease;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    z-index: 6;
+  }
+  .stem-icon:hover { transform: scale(1.3); }
+  .stem-icon.show { opacity: 1; }
+  .stem-icon.left  { left: -46px; }
+  .stem-icon.right { right: -46px; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: absolute;
+    background: white;
+    padding: 10px 14px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--brown);
+    width: 150px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+  }
+  .tooltip.show { opacity: 1; }
+  .stem-icon:hover .tooltip, .stem-icon:focus .tooltip { opacity: 1; }
+
+  /* TEXT BUBBLE */
+  #text-bubble {
+    position: absolute;
+    bottom: 115px;
+    background: white;
+    border: 2px solid var(--yellow);
+    border-radius: 18px 18px 18px 4px;
+    padding: 14px 18px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--brown);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 230px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.6s ease;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    z-index: 8;
+    text-align: center;
+  }
+  #text-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MESSAGE BENEATH FLOWER */
+  #bloom-message {
+    text-align: center;
+    margin-top: 28px;
+    opacity: 0;
+    transition: opacity 1s ease 0.5s;
+    max-width: 340px;
+  }
+  #bloom-message.show { opacity: 1; }
+  #bloom-message h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--amber-deep);
+    margin-bottom: 8px;
+  }
+  #bloom-message p {
+    color: var(--sage-dark);
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── BUTTONS ── */
+  #btn-area {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px 24px;
+    background: linear-gradient(to top, var(--cream) 80%, transparent);
+    z-index: 20;
+  }
+
+  .cta-btn {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .cta-btn:hover::after { opacity: 1; }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .cta-btn:active { transform: translateY(0); }
+
+  #btn-plant {
+    background: linear-gradient(135deg, var(--amber), var(--amber-deep));
+    color: white;
+    box-shadow: 0 4px 16px rgba(196,127,23,0.4);
+  }
+  #btn-nurture {
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: white;
+    box-shadow: 0 4px 16px rgba(125,155,106,0.4);
+    display: none;
+  }
+  #btn-bloom {
+    background: linear-gradient(135deg, var(--yellow), var(--amber));
+    color: var(--brown);
+    box-shadow: 0 4px 16px rgba(245,197,24,0.5);
+    display: none;
+  }
+  #btn-smile {
+    background: linear-gradient(135deg, #FFF9C4, #FFF176);
+    color: var(--amber-deep);
+    box-shadow: 0 4px 16px rgba(245,197,24,0.3);
+    border: 2px solid var(--yellow);
+    font-size: 0.9rem;
+    padding: 10px 28px;
+  }
+
+  /* ── YELLOW LOVE BUBBLES ── */
+  .love-bubble {
+    position: fixed;
+    background: linear-gradient(135deg, var(--yellow), var(--petal));
+    color: var(--brown);
+    padding: 14px 20px;
+    border-radius: 24px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    max-width: 220px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(245,197,24,0.5);
+    z-index: 50;
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+    animation: bubblePop 4s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes bubblePop {
+    0%   { opacity: 0; transform: scale(0.5) translateY(20px); }
+    15%  { opacity: 1; transform: scale(1.05) translateY(0); }
+    25%  { transform: scale(1) translateY(0); }
+    75%  { opacity: 1; transform: scale(1) translateY(-10px); }
+    100% { opacity: 0; transform: scale(0.9) translateY(-30px); }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sproutGrow {
+    from { opacity: 0; transform: scaleY(0); }
+    to   { opacity: 1; transform: scaleY(1); }
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div id="stage">
+  <div id="title-block">
+    <h1>The Sunflower<br><em>Growth Story</em></h1>
+    <p>A love letter, growing in real time</p>
+  </div>
+
+  <div id="garden">
+    <!-- SOIL -->
+    <div id="soil"></div>
+
+    <!-- SEED -->
+    <div id="seed" title="Click to plant!"></div>
+
+    <!-- STEM -->
+    <div id="stem">
+      <!-- LEAVES -->
+      <div class="leaf left" id="leaf1" style="bottom: 30%; transform-origin: right center;"></div>
+      <div class="leaf right" id="leaf2" style="bottom: 55%; transform-origin: left center;"></div>
+
+      <!-- STEM ICONS -->
+      <div class="stem-icon left show" id="icon-music" style="bottom: 25%;" tabindex="0">
+        🎵
+        <div class="tooltip" style="left: 44px; top: -20px;">Our Song:<br>"Perfect" – Ed Sheeran 🎶</div>
+      </div>
+      <div class="stem-icon right show" id="icon-coffee" style="bottom: 50%;" tabindex="0">
+        ☕
+        <div class="tooltip" style="right: 44px; top: -20px;">Our first date –<br>a little café, two hearts, one spark ✨</div>
+      </div>
+      <div class="stem-icon left show" id="icon-star" style="bottom: 72%;" tabindex="0">
+        ⭐
+        <div class="tooltip" style="left: 44px; top: -20px;">The night we stargazed &amp; I knew you were my favourite view 🌌</div>
+      </div>
+    </div>
+
+    <!-- FLOWER HEAD -->
+    <div id="flower-head">
+      <svg id="flower-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <!-- 12 petals -->
+        <g transform="translate(80,80)">
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(0)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(30)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(60)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(90)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(120)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(150)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(180)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(210)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(240)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(270)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F9A825" opacity="0.9" transform="rotate(300)"/>
+          <ellipse cx="0" cy="-52" rx="13" ry="26" fill="#F5C518" opacity="0.85" transform="rotate(330)"/>
+          <!-- Inner ring -->
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(15)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(45)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(75)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(105)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(135)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(165)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(195)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(225)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(255)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(285)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFD54F" opacity="0.7" transform="rotate(315)"/>
+          <ellipse cx="0" cy="-40" rx="9" ry="18" fill="#FFCA28" opacity="0.7" transform="rotate(345)"/>
+        </g>
+      </svg>
+      <div id="flower-center">🌸</div>
+    </div>
+
+    <!-- POLAROID -->
+    <div id="polaroid">
+      <div class="polaroid-frame">
+        <div class="polaroid-img">📸</div>
+        <div class="polaroid-caption">Our First Date<br>💛 A moment to remember</div>
+      </div>
+    </div>
+
+    <!-- TEXT BUBBLE -->
+    <div id="text-bubble"></div>
+  </div>
+
+  <!-- BLOOM MESSAGE -->
+  <div id="bloom-message">
+    <h2>You are my sunshine.</h2>
+    <p>Thank you for choosing me, every single day. 🌻</p>
+  </div>
+</div>
+
+<!-- BUTTON AREA -->
+<div id="btn-area">
+  <button class="cta-btn" id="btn-plant">🌱 Click to plant a memory</button>
+  <button class="cta-btn" id="btn-nurture">💛 Nurture with Love</button>
+  <button class="cta-btn" id="btn-bloom">🌻 The Big Bloom</button>
+  <button class="cta-btn" id="btn-smile">💛 Need a Smile?</button>
+</div>
+
+<script>
+// ── STATE ──
+let stage = 0; // 0=initial, 1=planted, 2=nurtured, 3=bloomed
+
+// ── LOVE REASONS ──
+const loveReasons = [
+  "Your laugh is my favorite sound in the universe. 🎶",
+  "I love how you make tea – it always tastes like home. ☕",
+  "The way you smile when you think no one is looking. 🥰",
+  "You make ordinary days feel like little adventures. ✨",
+  "Your kindness ripples out and touches everyone around you. 💛",
+  "The way you hold my hand – like you mean it every time. 🤝",
+  "You remember the small things, and that means everything. 🌸",
+  "Your voice is the first thing I want to hear every morning. ☀️",
+  "I love that you are both my calm and my excitement. 🌊",
+  "You make me want to be better, just by being you. 🌻",
+  "Your eyes light up when you talk about things you love. ✨",
+  "How you always find the silver lining – even in storms. 🌈",
+  "The way you dance when you think no one is watching. 💃",
+  "You turned my 'what ifs' into 'I'm so glad we did'. 💫",
+  "Simply being next to you feels like enough. Always. 🏡"
+];
+
+// ── UTILS ──
+function showBubble(text) {
+  const b = document.getElementById('text-bubble');
+  b.textContent = text;
+  b.classList.add('show');
+}
+
+function spawnParticles(n = 12) {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.bottom = '0';
+      p.style.width = p.style.height = (4 + Math.random() * 8) + 'px';
+      p.style.background = Math.random() > 0.5 ? '#F5C518' : '#7D9B6A';
+      p.style.animationDuration = (3 + Math.random() * 3) + 's';
+      p.style.animationDelay = (Math.random() * 0.5) + 's';
+      container.appendChild(p);
+      setTimeout(() => p.remove(), 6000);
+    }, i * 80);
+  }
+}
+
+// Simple audio context beep melody (soft chime) — no external dependency
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.25);
+      gain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + i * 0.25 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.6);
+      osc.start(ctx.currentTime + i * 0.25);
+      osc.stop(ctx.currentTime + i * 0.25 + 0.7);
+    });
+  } catch(e) {}
+}
+
+// ── STAGE 1: PLANT ──
+document.getElementById('btn-plant').addEventListener('click', function() {
+  if (stage !== 0) return;
+  stage = 1;
+
+  playChime();
+  spawnParticles(15);
+
+  // Hide seed glow → sprout appears
+  const seed = document.getElementById('seed');
+  seed.style.opacity = '0';
+  seed.style.transform = 'scale(0)';
+
+  // Grow stem to small sprout
+  const stem = document.getElementById('stem');
+  stem.style.height = '80px';
+
+  // Show text bubble
+  setTimeout(() => {
+    showBubble('It all started with a seed on the day I met you… 🌱');
+  }, 600);
+
+  // Show leaf 1
+  setTimeout(() => {
+    document.getElementById('leaf1').classList.add('show');
+  }, 1200);
+
+  // Swap buttons
+  setTimeout(() => {
+    this.style.display = 'none';
+    document.getElementById('btn-nurture').style.display = 'block';
+  }, 1000);
+});
+
+// Seed click = same as button
+document.getElementById('seed').addEventListener('click', function() {
+  document.getElementById('btn-plant').click();
+});
+
+// ── STAGE 2: NURTURE ──
+document.getElementById('btn-nurture').addEventListener('click', function() {
+  if (stage !== 1) return;
+  stage = 2;
+
+  playChime();
+  spawnParticles(20);
+
+  // Grow stem taller
+  const stem = document.getElementById('stem');
+  stem.style.height = '280px';
+
+  // Update bubble
+  setTimeout(() => {
+    document.getElementById('text-bubble').classList.remove('show');
+  }, 200);
+  setTimeout(() => {
+    showBubble('Every moment with you made something beautiful grow… 💛');
+  }, 800);
+
+  // Show second leaf
+  setTimeout(() => {
+    document.getElementById('leaf2').classList.add('show');
+  }, 1000);
+
+  // Show polaroid
+  setTimeout(() => {
+    document.getElementById('polaroid').classList.add('show');
+  }, 1400);
+
+  // Show stem icons (already visible via CSS, just animate in)
+  const icons = document.querySelectorAll('.stem-icon');
+  icons.forEach((icon, i) => {
+    icon.style.opacity = '0';
+    setTimeout(() => { icon.style.opacity = '1'; }, 1600 + i * 200);
+  });
+
+  // Swap buttons
+  setTimeout(() => {
+    this.style.display = 'none';
+    document.getElementById('btn-bloom').style.display = 'block';
+  }, 1000);
+});
+
+// ── STAGE 3: BLOOM ──
+document.getElementById('btn-bloom').addEventListener('click', function() {
+  if (stage !== 2) return;
+  stage = 3;
+
+  playChime();
+  spawnParticles(35);
+
+  // Grow stem to full
+  const stem = document.getElementById('stem');
+  stem.style.height = '370px';
+
+  // Position flower head at top of stem
+  const flowerHead = document.getElementById('flower-head');
+  flowerHead.style.bottom = '430px';
+
+  setTimeout(() => {
+    flowerHead.classList.add('bloom');
+    // Update flower center to emoji face
+    document.getElementById('flower-center').textContent = '💛';
+  }, 400);
+
+  // Hide bubble, show bloom message
+  setTimeout(() => {
+    document.getElementById('text-bubble').classList.remove('show');
+  }, 200);
+  setTimeout(() => {
+    document.getElementById('bloom-message').classList.add('show');
+  }, 1400);
+
+  // Extra particles burst
+  setTimeout(() => spawnParticles(25), 500);
+  setTimeout(() => spawnParticles(20), 1000);
+
+  // Swap buttons
+  setTimeout(() => {
+    this.style.display = 'none';
+  }, 800);
+});
+
+// ── STAGE 4: SMILE BUBBLES ──
+const usedReasons = new Set();
+document.getElementById('btn-smile').addEventListener('click', function() {
+  playChime();
+
+  if (usedReasons.size >= loveReasons.length) usedReasons.clear();
+  let idx;
+  do { idx = Math.floor(Math.random() * loveReasons.length); }
+  while (usedReasons.has(idx));
+  usedReasons.add(idx);
+
+  const bubble = document.createElement('div');
+  bubble.className = 'love-bubble';
+  bubble.textContent = loveReasons[idx];
+
+  // Random position in upper 2/3 of screen
+  const x = 10 + Math.random() * 60;
+  const y = 10 + Math.random() * 50;
+  bubble.style.left = x + 'vw';
+  bubble.style.top = y + 'vh';
+
+  document.body.appendChild(bubble);
+  setTimeout(() => bubble.remove(), 4200);
+
+  spawnParticles(8);
+});
+
+// ── STEM ICON TOOLTIPS (mobile tap) ──
+document.querySelectorAll('.stem-icon').forEach(icon => {
+  icon.addEventListener('click', function() {
+    const tip = this.querySelector('.tooltip');
+    if (tip) {
+      tip.classList.toggle('show');
+      setTimeout(() => tip.classList.remove('show'), 3000);
+    }
+  });
+});
+
+// ── INITIAL FADE IN ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('title-block').style.animationPlayState = 'running';
+  }, 100);
+});
+</script>
+</body>
+</html>
